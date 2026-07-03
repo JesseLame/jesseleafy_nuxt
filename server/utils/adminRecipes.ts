@@ -369,6 +369,25 @@ export async function getAdminRecipeRecord(client: SupabaseClient, recipeId: str
 	return mapAdminRecipeRecord(data as AdminRecipeDetailRow);
 }
 
+export async function getAdminRecipeIdBySlug(client: SupabaseClient, slug: string): Promise<string | null> {
+	const { data, error } = await client
+		.from('recipes')
+		.select('id')
+		.eq('slug', slug)
+		.maybeSingle();
+
+	if (error) {
+		throw error;
+	}
+
+	return (data as AdminRecipeIdRow | null)?.id ?? null;
+}
+
+export async function getAdminRecipeRecordBySlug(client: SupabaseClient, slug: string): Promise<AdminRecipeRecord | null> {
+	const id = await getAdminRecipeIdBySlug(client, slug);
+	return id ? getAdminRecipeRecord(client, id) : null;
+}
+
 export async function createAdminRecipeRecord(client: SupabaseClient): Promise<AdminRecipeRecord> {
 	const createdOn = getCurrentRecipeDate();
 

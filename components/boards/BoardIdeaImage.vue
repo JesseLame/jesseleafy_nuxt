@@ -5,6 +5,7 @@ import type { IdeaMediaSource } from '~/types/board';
 import { useBoardIdeaImages } from '~/composables/useBoardIdeaImages';
 import { getBoardIdeaImageSourceKey } from '~/utils/boardIdeaImages';
 import {
+	buildBoardIdeaVideoEmbedUrl,
 	getBoardIdeaVideoProviderLabel,
 	getBoardIdeaVideoReference,
 	parseBoardIdeaVideoReferenceUrl,
@@ -39,22 +40,36 @@ const canUseHoverPreview = ref(false);
 const imageSourceKey = computed(() => getBoardIdeaImageSourceKey(props.idea));
 const videoReference = computed(() => getBoardIdeaVideoReference(props.idea?.metadata));
 const parsedVideoReference = computed(() => parseBoardIdeaVideoReferenceUrl(props.idea?.reference_url));
+const videoProvider = computed(() => videoReference.value?.provider ?? parsedVideoReference.value?.provider);
+const videoThumbnailUrl = computed(() => videoReference.value?.thumbnailUrl ?? '');
+const videoEmbedUrl = computed(() => {
+	if (videoReference.value?.embedUrl) {
+		return videoReference.value.embedUrl;
+	}
+
+	if (!parsedVideoReference.value) {
+		return '';
+	}
+
+	return buildBoardIdeaVideoEmbedUrl(parsedVideoReference.value.provider, parsedVideoReference.value.videoId);
+});
+const hasVideoPreview = computed(() => Boolean(videoEmbedUrl.value));
 
 const showImage = computed(() => Boolean(displayUrl.value) && !hiddenAfterError.value);
-const showVideoPoster = computed(() => !showImage.value && Boolean(videoReference.value?.thumbnailUrl));
+const showVideoPoster = computed(() => !showImage.value && Boolean(videoThumbnailUrl.value));
 const showVideoFallbackMessage = computed(() => !showImage.value && !showVideoPoster.value && Boolean(parsedVideoReference.value));
 const providerLabel = computed(() =>
-	getBoardIdeaVideoProviderLabel(videoReference.value?.provider ?? parsedVideoReference.value?.provider)
+	getBoardIdeaVideoProviderLabel(videoProvider.value)
 );
 const livePreviewEnabled = computed(() =>
 	(props.mode === 'card' || props.mode === 'board-card')
 	&& props.allowLivePreview
 	&& canUseHoverPreview.value
 	&& !props.isInteractionLocked
-	&& Boolean(videoReference.value?.embedUrl)
+	&& hasVideoPreview.value
 );
 const showInlinePreview = computed(() => isHovered.value && livePreviewEnabled.value);
-const iframeSrc = computed(() => (showInlinePreview.value ? videoReference.value?.embedUrl ?? '' : ''));
+const iframeSrc = computed(() => (showInlinePreview.value ? videoEmbedUrl.value : ''));
 const previewTitle = computed(() => videoReference.value?.title || props.alt || props.idea?.title || 'Video preview');
 const isBoardCard = computed(() => props.mode === 'board-card');
 const mediaFrameStyle = computed<CSSProperties | undefined>(() => {
@@ -168,7 +183,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-	<div v-if="showImage" :class="wrapperClass">
+	<div
+		v-if="showImage"
+		:class="[wrapperClass, hasVideoPreview ? 'relative overflow-hidden' : '']"
+		@mouseenter="handleMouseEnter"
+		@mouseleave="handleMouseLeave"
+	>
 		<div
 			v-if="isBoardCard"
 			class="relative w-full overflow-hidden rounded-[1.15rem]"
@@ -190,6 +210,39 @@ onBeforeUnmount(() => {
 			:class="imageClass"
 			@error="handleImageError"
 		/>
+
+		<div
+			v-if="showInlinePreview && iframeSrc"
+			class="pointer-events-none absolute inset-0 transition duration-300"
+		>
+			<iframe
+				:src="iframeSrc"
+				:title="previewTitle"
+				class="absolute inset-0 h-full w-full"
+				allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+				loading="lazy"
+				referrerpolicy="strict-origin-when-cross-origin"
+				tabindex="-1"
+			/>
+		</div>
+
+		<div
+			v-if="hasVideoPreview"
+			class="pointer-events-none absolute left-3 top-3 flex items-center gap-2"
+		>
+			<span
+				v-if="providerLabel"
+				class="rounded-full border border-white/30 bg-green-950/35 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white backdrop-blur-sm"
+			>
+				{{ providerLabel }}
+			</span>
+			<span
+				v-if="(mode === 'card' || mode === 'board-card') && canUseHoverPreview"
+				class="rounded-full bg-green-950/35 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white backdrop-blur-sm"
+			>
+				Hover preview
+			</span>
+		</div>
 	</div>
 
 	<div
@@ -204,8 +257,8 @@ onBeforeUnmount(() => {
 			:style="mediaFrameStyle"
 		>
 			<img
-				v-if="videoReference?.thumbnailUrl"
-				:src="videoReference.thumbnailUrl"
+				v-if="videoThumbnailUrl"
+				:src="videoThumbnailUrl"
 				:alt="alt || idea?.title || 'Idea video preview'"
 				class="absolute inset-0 h-full w-full object-cover transition duration-300"
 				:class="[
@@ -248,7 +301,7 @@ onBeforeUnmount(() => {
 					{{ providerLabel }}
 				</span>
 				<span
-					v-if="(mode === 'card' || mode === 'board-card') && canUseHoverPreview && videoReference?.thumbnailUrl"
+					v-if="(mode === 'card' || mode === 'board-card') && canUseHoverPreview && hasVideoPreview"
 					class="rounded-full bg-white/20 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white backdrop-blur-sm"
 				>
 					Hover preview
@@ -256,7 +309,7 @@ onBeforeUnmount(() => {
 			</div>
 
 			<div
-				v-if="videoReference?.thumbnailUrl"
+				v-if="videoThumbnailUrl"
 				class="pointer-events-none absolute inset-0 flex items-center justify-center"
 			>
 				<span

@@ -52,6 +52,15 @@ A skill is a set of local instructions to follow that is stored in a `SKILL.md` 
 - `pages/testPage.vue` exists, but it is not the source of truth for recipe-detail behavior.
 - Do not assume `@nuxtjs/supabase` is configured in Nuxt just because it is installed; the current comment flow is built around a raw `@supabase/supabase-js` client in `composables/useComments.ts`.
 
+### Boards
+- Image boards are the main board system; active development lives here:
+  - Pages: `pages/image-boards/`
+  - Components: `components/image-boards/`
+  - Utils: `utils/imageBoards.ts`
+- The other boards are legacy — no continued development for now. Do not add features to them; only touch for critical fixes. Prefer building on image boards.
+  - Legacy pages: `pages/boards/`
+  - Legacy utils: `utils/board.ts`, `utils/boardFlow.ts`, `utils/boardIdeaImages.ts`, `utils/boardIdeaVideos.ts`
+
 ### Working Rules
 - Read first, then edit.
 - Prefer minimal diffs and preserve style in touched files.

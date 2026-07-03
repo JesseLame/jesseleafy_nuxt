@@ -104,6 +104,10 @@ onBeforeUnmount(() => {
                             :class="{ 'underline font-bold': route.path.startsWith('/boards') }">
                             Boards
                         </NuxtLink>
+                        <NuxtLink v-if="isAuthenticated" to="/image-boards" class="hover:underline"
+                            :class="{ 'underline font-bold': route.path.startsWith('/image-boards') }">
+                            Image Boards
+                        </NuxtLink>
                     </ClientOnly>
                     <NuxtLink to="/about" class="hover:underline"
                         :class="{ 'underline font-bold': route.path === '/about' }">

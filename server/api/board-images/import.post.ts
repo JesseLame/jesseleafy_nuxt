@@ -1,5 +1,7 @@
 import { Buffer } from 'node:buffer';
 import { lookup } from 'node:dns/promises';
+import { request as httpRequest, type IncomingMessage } from 'node:http';
+import { request as httpsRequest } from 'node:https';
 import { isIP } from 'node:net';
 import { createClient } from '@supabase/supabase-js';
 import type { BoardIdeaUploadImage } from '~/types/board';
@@ -74,7 +76,16 @@ function isBlockedIpAddress(address: string) {
 	return true;
 }
 
-async function assertSafeRemoteUrl(url: URL) {
+interface PinnedAddress {
+	address: string;
+	family: number;
+}
+
+// Validates the URL and returns the concrete IP the request must connect to.
+// The caller pins the socket to this exact address so the later connection can
+// never re-resolve the hostname to a different (internal) IP — closing the
+// DNS-rebinding TOCTOU window between validation and fetch.
+async function resolveSafeRemoteUrl(url: URL): Promise<PinnedAddress> {
 	if (!['http:', 'https:'].includes(url.protocol)) {
 		throw createHttpError(400, 'Only http and https image URLs are allowed.');
 	}
@@ -83,12 +94,14 @@ async function assertSafeRemoteUrl(url: URL) {
 		throw createHttpError(400, 'Local image URLs are not allowed.');
 	}
 
-	if (isIP(url.hostname)) {
+	const literalVersion = isIP(url.hostname);
+
+	if (literalVersion) {
 		if (isBlockedIpAddress(url.hostname)) {
 			throw createHttpError(400, 'Private network image URLs are not allowed.');
 		}
 
-		return;
+		return { address: url.hostname, family: literalVersion };
 	}
 
 	const addresses = await lookup(url.hostname, { all: true, verbatim: true });
@@ -96,6 +109,56 @@ async function assertSafeRemoteUrl(url: URL) {
 	if (!addresses.length || addresses.some((entry) => isBlockedIpAddress(entry.address))) {
 		throw createHttpError(400, 'Private network image URLs are not allowed.');
 	}
+
+	// Every resolved address passed the block check; pin to the first so the
+	// socket connects to a validated IP rather than re-resolving.
+	const [pinned] = addresses;
+
+	if (!pinned) {
+		throw createHttpError(400, 'Private network image URLs are not allowed.');
+	}
+
+	return { address: pinned.address, family: pinned.family };
+}
+
+// dns.lookup-shaped callback that always yields the pre-validated address,
+// ignoring the hostname. Passed to http(s).request so the TCP/TLS socket
+// connects to the pinned IP while SNI and certificate validation still use the
+// original hostname.
+function createPinnedLookup(pinned: PinnedAddress) {
+	return (
+		_hostname: string,
+		options: unknown,
+		callback: (err: NodeJS.ErrnoException | null, address: string | Array<{ address: string; family: number }>, family?: number) => void
+	) => {
+		if (options && typeof options === 'object' && 'all' in options && (options as { all?: boolean }).all) {
+			callback(null, [{ address: pinned.address, family: pinned.family }]);
+			return;
+		}
+
+		callback(null, pinned.address, pinned.family);
+	};
+}
+
+function requestPinnedImage(url: URL, pinned: PinnedAddress): Promise<IncomingMessage> {
+	const requestFn = url.protocol === 'https:' ? httpsRequest : httpRequest;
+
+	return new Promise<IncomingMessage>((resolve, reject) => {
+		const request = requestFn(
+			url,
+			{
+				method: 'GET',
+				headers: {
+					Accept: 'image/*',
+				},
+				lookup: createPinnedLookup(pinned),
+			},
+			resolve
+		);
+
+		request.on('error', reject);
+		request.end();
+	});
 }
 
 function getExtensionFromContentType(contentType: string) {
@@ -113,21 +176,23 @@ function getSafeFileName(targetUrl: URL, contentType: string) {
 	return `${safeName}.${getExtensionFromContentType(contentType)}`;
 }
 
+function getHeaderValue(value: string | string[] | undefined) {
+	return Array.isArray(value) ? value[0] : value;
+}
+
 async function fetchImageWithRedirectValidation(targetUrl: URL) {
 	let currentUrl = targetUrl;
 
 	for (let redirectCount = 0; redirectCount <= MAX_REDIRECTS; redirectCount += 1) {
-		await assertSafeRemoteUrl(currentUrl);
+		// Re-validate and re-pin on every hop so redirects can't jump to an
+		// internal host either.
+		const pinned = await resolveSafeRemoteUrl(currentUrl);
+		const response = await requestPinnedImage(currentUrl, pinned);
+		const status = response.statusCode ?? 0;
 
-		const response = await fetch(currentUrl, {
-			redirect: 'manual',
-			headers: {
-				Accept: 'image/*',
-			},
-		});
-
-		if ([301, 302, 303, 307, 308].includes(response.status)) {
-			const location = response.headers.get('location');
+		if ([301, 302, 303, 307, 308].includes(status)) {
+			const location = getHeaderValue(response.headers.location);
+			response.resume();
 
 			if (!location) {
 				throw createHttpError(400, 'Image URL redirect did not include a target.');
@@ -141,7 +206,8 @@ async function fetchImageWithRedirectValidation(targetUrl: URL) {
 			continue;
 		}
 
-		if (!response.ok) {
+		if (status < 200 || status >= 300) {
+			response.resume();
 			throw createHttpError(400, 'Unable to download that image URL.');
 		}
 
@@ -154,49 +220,38 @@ async function fetchImageWithRedirectValidation(targetUrl: URL) {
 	throw createHttpError(400, 'Unable to download that image URL.');
 }
 
-async function readImageResponse(response: Response) {
-	const contentType = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() || '';
+async function readImageResponse(response: IncomingMessage) {
+	const contentType = getHeaderValue(response.headers['content-type'])?.split(';')[0]?.trim().toLowerCase() || '';
 
 	if (!contentType.startsWith('image/')) {
+		response.resume();
 		throw createHttpError(400, 'That URL does not point to an image.');
 	}
 
-	const contentLength = Number(response.headers.get('content-length') || 0);
+	const contentLength = Number(getHeaderValue(response.headers['content-length']) || 0);
 
 	if (contentLength > BOARD_IDEA_IMAGE_MAX_BYTES) {
+		response.resume();
 		throw createHttpError(400, 'Images must be 5 MB or smaller.');
 	}
 
-	if (!response.body) {
-		throw createHttpError(400, 'Unable to read that image.');
-	}
-
-	const reader = response.body.getReader();
-	const chunks: Uint8Array[] = [];
+	const chunks: Buffer[] = [];
 	let totalBytes = 0;
 
-	while (true) {
-		const { done, value } = await reader.read();
-
-		if (done) {
-			break;
-		}
-
-		if (!value) {
-			continue;
-		}
-
-		totalBytes += value.byteLength;
+	for await (const chunk of response) {
+		const buffer = chunk as Buffer;
+		totalBytes += buffer.byteLength;
 
 		if (totalBytes > BOARD_IDEA_IMAGE_MAX_BYTES) {
+			response.destroy();
 			throw createHttpError(400, 'Images must be 5 MB or smaller.');
 		}
 
-		chunks.push(value);
+		chunks.push(buffer);
 	}
 
 	return {
-		buffer: Buffer.concat(chunks.map((chunk) => Buffer.from(chunk))),
+		buffer: Buffer.concat(chunks),
 		contentType,
 	};
 }

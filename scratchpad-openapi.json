@@ -32,6 +32,7 @@
       "put": {
         "operationId": "upsertRecipe",
         "summary": "Create or update a recipe by slug (idempotent). Prefer this.",
+        "description": "Partial update. Send only slug plus fields you change; omitted top-level fields (status, imagePath, category, tags, createdOn) keep current values. Send only locales you add/edit; omitted locales are preserved. Send imagePath:null to clear the image.",
         "requestBody": {
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RecipeInput" } } }
@@ -47,17 +48,17 @@
     "schemas": {
       "RecipeInput": {
         "type": "object",
-        "required": ["slug", "translations"],
+        "required": ["slug"],
         "properties": {
           "slug": { "type": "string", "description": "Lowercase letters, numbers, underscores, hyphens only.", "pattern": "^[a-z0-9_-]+$" },
-          "status": { "type": "string", "enum": ["draft", "published", "archived"], "default": "draft" },
-          "createdOn": { "type": "string", "description": "YYYY-MM-DD. Defaults to today.", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
-          "imagePath": { "type": "string", "nullable": true },
-          "category": { "type": "string", "nullable": true },
-          "tags": { "type": "array", "items": { "type": "string" } },
+          "status": { "type": "string", "enum": ["draft", "published", "archived"], "description": "Omit on update to keep current; defaults to draft on create." },
+          "createdOn": { "type": "string", "description": "YYYY-MM-DD. Omit to keep current (today on create).", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "imagePath": { "type": "string", "nullable": true, "description": "Omit to keep current; send null to clear." },
+          "category": { "type": "string", "nullable": true, "description": "Omit to keep current; send null to clear." },
+          "tags": { "type": "array", "items": { "type": "string" }, "description": "Omit to keep current; send [] to clear." },
           "translations": {
             "type": "object",
-            "description": "At least one locale required.",
+            "description": "Send only the locales you add/change; omitted locales are preserved. Optional on update; provide at least one locale when creating a recipe with content.",
             "properties": {
               "en": { "$ref": "#/components/schemas/Translation" },
               "nl": { "$ref": "#/components/schemas/Translation" }

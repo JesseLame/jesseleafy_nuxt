@@ -28,6 +28,11 @@ const optionalText = z
 	.nullish()
 	.transform((value) => value ?? null);
 
+// Top-level clearable fields for partial updates: `undefined` (omitted) means
+// "keep the current value", `null` means "clear it", a string sets it. Unlike
+// `optionalText`, omitting must stay distinguishable from an explicit clear.
+const clearableText = z.string().trim().min(1).nullable().optional();
+
 // Sections use the shared normalizers so agents can send either flat string
 // arrays or `{ title, items/steps }` objects; the result is validated non-empty.
 const ingredientSections = z
@@ -51,21 +56,23 @@ export const agentRecipeSchema = z.object({
 		.string()
 		.trim()
 		.regex(/^[a-z0-9_-]+$/, 'slug may only contain lowercase letters, numbers, underscores, and hyphens'),
-	status: z.enum(RECIPE_STATUSES).default('draft'),
+	status: z.enum(RECIPE_STATUSES).optional(),
 	createdOn: z
 		.string()
 		.trim()
 		.refine(isValidIsoDate, 'createdOn must be a real date in YYYY-MM-DD format')
 		.optional(),
-	imagePath: optionalText,
-	category: optionalText,
-	tags: z.array(z.string().trim().min(1)).default([]),
+	imagePath: clearableText,
+	category: clearableText,
+	tags: z.array(z.string().trim().min(1)).optional(),
 	// Per-locale object rather than z.record(enum, ...): in Zod 4 an enum-keyed
 	// record is exhaustive (would demand every locale). Each locale is optional;
 	// at least one must be present.
+	// Optional for partial updates (e.g. changing only status). Omitted or empty
+	// leaves existing translations untouched; each provided locale is upserted.
 	translations: z
 		.object(Object.fromEntries(RECIPE_LANGUAGES.map((locale) => [locale, localizedSchema.optional()])))
-		.refine((value) => Object.values(value).some(Boolean), 'provide at least one translation (en or nl)'),
+		.default({}),
 });
 
 export type AgentRecipeInput = z.infer<typeof agentRecipeSchema>;
@@ -123,12 +130,16 @@ export function buildAgentUpdatePayload(
 		})
 	) as Record<RecipeLang, AdminRecipeTranslationRecord>;
 
+	// Top-level fields merge onto the current record: an omitted field keeps its
+	// current value, so partial updates only need to send what changed. (New
+	// drafts carry status 'draft', null image/category, and [] tags, so create
+	// still lands on sensible defaults through the same merge.)
 	return {
 		slug: input.slug,
-		status: input.status,
-		imagePath: input.imagePath,
-		category: input.category,
-		tags: input.tags,
+		status: input.status ?? currentRecipe.status,
+		imagePath: input.imagePath === undefined ? currentRecipe.imagePath : input.imagePath,
+		category: input.category === undefined ? currentRecipe.category : input.category,
+		tags: input.tags ?? currentRecipe.tags,
 		createdOn: input.createdOn ?? currentRecipe.createdOn ?? today(),
 		translations,
 	};

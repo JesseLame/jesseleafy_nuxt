@@ -1,0 +1,101 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Jesseleafy Agent Recipe API",
+    "description": "Create, upsert, and read recipes in the Jesseleafy database.",
+    "version": "1.0.0"
+  },
+  "servers": [{ "url": "https://www.jesseleafy.com" }],
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/api/agent/recipes": {
+      "get": {
+        "operationId": "listOrGetRecipes",
+        "summary": "Get one recipe by slug, or list recipes.",
+        "parameters": [
+          { "name": "slug", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Return a single recipe with this slug." },
+          { "name": "q", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Search term for listing." },
+          { "name": "status", "in": "query", "required": false, "schema": { "type": "string", "enum": ["all", "draft", "published", "archived"] } },
+          { "name": "page", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1 } }
+        ],
+        "responses": { "200": { "description": "A recipe or a paginated list." } }
+      },
+      "post": {
+        "operationId": "createRecipe",
+        "summary": "Create a new recipe. Fails with 409 if the slug already exists.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RecipeInput" } } }
+        },
+        "responses": { "201": { "description": "Created." }, "409": { "description": "Slug already exists." } }
+      },
+      "put": {
+        "operationId": "upsertRecipe",
+        "summary": "Create or update a recipe by slug (idempotent). Prefer this.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RecipeInput" } } }
+        },
+        "responses": { "200": { "description": "Updated." }, "201": { "description": "Created." } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer" }
+    },
+    "schemas": {
+      "RecipeInput": {
+        "type": "object",
+        "required": ["slug", "translations"],
+        "properties": {
+          "slug": { "type": "string", "description": "Lowercase letters, numbers, underscores, hyphens only.", "pattern": "^[a-z0-9_-]+$" },
+          "status": { "type": "string", "enum": ["draft", "published", "archived"], "default": "draft" },
+          "createdOn": { "type": "string", "description": "YYYY-MM-DD. Defaults to today.", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "imagePath": { "type": "string", "nullable": true },
+          "category": { "type": "string", "nullable": true },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "translations": {
+            "type": "object",
+            "description": "At least one locale required.",
+            "properties": {
+              "en": { "$ref": "#/components/schemas/Translation" },
+              "nl": { "$ref": "#/components/schemas/Translation" }
+            }
+          }
+        }
+      },
+      "Translation": {
+        "type": "object",
+        "required": ["title", "description"],
+        "properties": {
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "bodyMarkdown": { "type": "string", "nullable": true },
+          "ingredientSections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["items"],
+              "properties": {
+                "title": { "type": "string", "nullable": true },
+                "items": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          },
+          "instructionSections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["steps"],
+              "properties": {
+                "title": { "type": "string", "nullable": true },
+                "steps": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

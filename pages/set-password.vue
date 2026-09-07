@@ -82,66 +82,66 @@ const handleSubmit = async () => {
 </script>
 
 <template>
-	<div class="min-h-screen flex items-start justify-center p-6 pt-16">
-		<div class="w-full max-w-md bg-white/80 backdrop-blur-sm rounded-xl shadow-lg p-8">
-			<h1 class="text-3xl font-extrabold text-green-700 mb-3">
+	<div class="flex items-start justify-center px-1 py-6 sm:py-10">
+		<div class="sk-panel w-full max-w-md sm:p-9">
+			<h1 class="sk-display mb-3 text-4xl">
 				{{ pageCopy.title }}
 			</h1>
-			<p class="text-gray-700 mb-6">
+			<p class="sk-prose mb-6">
 				{{ pageCopy.description }}
 			</p>
 
-			<div v-if="isLoading" class="text-sm text-gray-500">
+			<div v-if="isLoading" class="sk-hand text-sm" style="color: var(--sk-ink-soft)">
 				Checking your link...
 			</div>
 
 			<form v-else-if="canShowForm" class="space-y-4" @submit.prevent="handleSubmit">
 				<div>
-					<label for="new-password" class="block text-sm font-medium text-gray-700 mb-1">New password</label>
+					<label for="new-password" class="sk-label mb-1">New password</label>
 					<input
 						id="new-password"
 						v-model="password"
 						type="password"
 						autocomplete="new-password"
 						required
-						class="w-full p-3 border rounded-lg border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
+						class="sk-input"
 						placeholder="Enter your new password"
 					/>
 				</div>
 
 				<div>
-					<label for="confirm-password" class="block text-sm font-medium text-gray-700 mb-1">Confirm password</label>
+					<label for="confirm-password" class="sk-label mb-1">Confirm password</label>
 					<input
 						id="confirm-password"
 						v-model="confirmPassword"
 						type="password"
 						autocomplete="new-password"
 						required
-						class="w-full p-3 border rounded-lg border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
+						class="sk-input"
 						placeholder="Re-enter your new password"
 					/>
 				</div>
 
-				<p v-if="errorMessage" class="text-sm text-red-600">
+				<p v-if="errorMessage" class="sk-hand text-sm" style="color: var(--sk-berry)">
 					{{ errorMessage }}
 				</p>
 
 				<button
 					type="submit"
 					:disabled="isSubmitting"
-					class="w-full px-4 py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 disabled:opacity-60 disabled:cursor-not-allowed transition"
+					class="sk-btn sk-btn-primary w-full"
 				>
 					{{ isSubmitting ? 'Saving...' : pageCopy.buttonLabel }}
 				</button>
 			</form>
 
 			<div v-else-if="showInvalidLinkState" class="space-y-4">
-				<p class="text-sm text-red-600">
+				<p class="sk-hand text-sm" style="color: var(--sk-berry)">
 					This link is invalid or has expired. Request a new invite or password reset email to continue.
 				</p>
 				<NuxtLink
 					to="/login"
-					class="inline-flex px-4 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition"
+					class="sk-btn sk-btn-primary"
 				>
 					Back to login
 				</NuxtLink>

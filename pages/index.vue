@@ -16,41 +16,49 @@ useSeoMeta({
 </script>
 
 <template>
-    <div class="min-h-screen flex flex-col items-center px-4 sm:px-6 pt-10">
+    <div class="mx-auto flex w-full max-w-5xl flex-col items-center px-1 pt-6 sm:pt-10">
         <!-- Welcome Section -->
-        <div class="w-full max-w-3xl bg-white/70 backdrop-blur-sm rounded-xl shadow-lg text-center p-6 sm:p-10 mb-10">
-            <h1 class="text-3xl sm:text-4xl md:text-6xl font-extrabold text-green-700 mb-4">
-                Welcome to Jesse's Leafy Feasts 🍃
+        <section class="sk-panel sk-wash sk-taped mb-14 w-full max-w-3xl text-center sm:p-10">
+            <span class="sk-tape mb-5 inline-block">fresh out of the notebook</span>
+            <h1 class="sk-display mb-5 text-5xl sm:text-6xl md:text-7xl">
+                <span class="sk-underline">Jesse's Leafy Feasts</span>
             </h1>
-            <p class="text-base sm:text-lg md:text-xl text-gray-700 max-w-xl mx-auto mb-6">
+            <p class="sk-caps mb-6">seasonal recipes &middot; kitchen tales &middot; leafy goodness</p>
+            <p class="sk-prose mx-auto mb-7 max-w-xl text-base sm:text-lg">
                 A celebration of fresh flavors, nourishing greens, and plant-based magic. Dive into seasonal recipes,
                 kitchen tales, and leafy goodness served with love.
             </p>
-            <div class="flex flex-wrap justify-center gap-4">
-                <NuxtLink to="/about"
-                    class="px-6 py-3 bg-green-600 text-white font-semibold rounded-xl shadow hover:bg-green-700 transition">
+            <div class="flex flex-wrap justify-center gap-3">
+                <NuxtLink to="/recipes" class="sk-btn sk-btn-primary">
+                    Browse the recipes
+                </NuxtLink>
+                <NuxtLink to="/about" class="sk-btn">
                     Learn More
                 </NuxtLink>
             </div>
-        </div>
+        </section>
 
         <!-- Recent Recipes Section -->
-        <div class="w-full max-w-5xl">
-            <h2 class="text-2xl sm:text-3xl font-bold text-green-800 mb-6 text-center">Recent Recipes</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                <div v-for="recipe in recentRecipes" :key="recipe.path"
-                    class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-shadow duration-300">
+        <section class="w-full">
+            <h2 class="sk-display mb-9 text-center text-4xl sm:text-5xl">
+                <span class="sk-underline">Recent Recipes</span>
+            </h2>
+            <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                <article v-for="recipe in recentRecipes" :key="recipe.path" class="sk-card">
                     <NuxtLink :to="`${recipe.path}`" class="block h-full">
                         <img v-if="recipe.image" :src="recipe.image" alt="Recipe image"
-                            class="w-full h-48 object-cover" />
+                            class="sk-frame h-48 w-full object-cover" />
                         <div class="p-5">
-                            <h2 class="text-xl font-semibold mb-2">{{ recipe.title }}</h2>
-                            <p class="text-gray-600 text-sm">{{ recipe.description }}</p>
+                            <h3 class="sk-display mb-2 text-3xl">{{ recipe.title }}</h3>
+                            <p class="sk-prose text-sm">{{ recipe.description }}</p>
                         </div>
                     </NuxtLink>
-                </div>
+                </article>
             </div>
 
-        </div>
+            <div v-if="!recentRecipes.length" class="sk-empty">
+                Nothing scribbled down yet &mdash; check back soon.
+            </div>
+        </section>
     </div>
 </template>

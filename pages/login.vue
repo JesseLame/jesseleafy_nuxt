@@ -67,62 +67,62 @@ const handleSubmit = async () => {
 </script>
 
 <template>
-	<div class="min-h-screen flex items-start justify-center p-6 pt-16">
-		<div class="w-full max-w-md bg-white/80 backdrop-blur-sm rounded-xl shadow-lg p-8">
-			<h1 class="text-3xl font-extrabold text-green-700 mb-3">
+	<div class="flex items-start justify-center px-1 py-6 sm:py-10">
+		<div class="sk-panel w-full max-w-md sm:p-9">
+			<h1 class="sk-display mb-3 text-4xl">
 				Login
 			</h1>
-			<p class="text-gray-700 mb-6">
+			<p class="sk-prose mb-6">
 				Sign in with the email and password for your Jesse's Leafy Feasts account.
 			</p>
 
 			<form class="space-y-4" @submit.prevent="handleSubmit">
 				<div>
-					<label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+					<label for="email" class="sk-label mb-1">Email</label>
 					<input
 						id="email"
 						v-model="email"
 						type="email"
 						autocomplete="email"
 						required
-						class="w-full p-3 border rounded-lg border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
+						class="sk-input"
 						placeholder="you@example.com"
 					/>
 				</div>
 
 				<div>
-					<label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+					<label for="password" class="sk-label mb-1">Password</label>
 					<input
 						id="password"
 						v-model="password"
 						type="password"
 						autocomplete="current-password"
 						required
-						class="w-full p-3 border rounded-lg border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
+						class="sk-input"
 						placeholder="Enter your password"
 					/>
 				</div>
 
-				<p v-if="isLoading && !isSubmitting" class="text-sm text-gray-500">
+				<p v-if="isLoading && !isSubmitting" class="sk-hand text-sm" style="color: var(--sk-ink-soft)">
 					Checking your session...
 				</p>
 
-				<p v-if="errorMessage" class="text-sm text-red-600">
+				<p v-if="errorMessage" class="sk-hand text-sm" style="color: var(--sk-berry)">
 					{{ errorMessage }}
 				</p>
 
 				<button
 					type="submit"
 					:disabled="isLoading || isSubmitting"
-					class="w-full px-4 py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 disabled:opacity-60 disabled:cursor-not-allowed transition"
+					class="sk-btn sk-btn-primary w-full"
 				>
 					{{ isSubmitting ? 'Signing in...' : 'Sign in' }}
 				</button>
 			</form>
 
-			<p class="mt-6 text-sm text-gray-700">
+			<p class="sk-prose mt-6 text-sm">
 				Need an account?
-				<NuxtLink to="/create-account" class="font-semibold text-green-700 hover:underline">
+				<NuxtLink to="/create-account" class="sk-link">
 					Create one here
 				</NuxtLink>
 			</p>

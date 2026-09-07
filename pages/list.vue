@@ -50,39 +50,67 @@ watch(groceries, saveGroceries, { deep: true })
 
 
 <template>
-    <div class="min-h-screen flex flex-col items-center p-4 sm:p-6 pt-24">
-        <div
-            class="w-full max-w-full sm:max-w-3xl bg-white/70 backdrop-blur-sm rounded-xl shadow-lg text-center p-4 sm:p-10">
+    <div class="flex flex-col items-center px-1 py-6 sm:py-10">
+        <div class="sk-panel sk-taped w-full max-w-3xl sm:p-10">
+            <div class="mb-6 text-center">
+                <span class="sk-tape mb-3 inline-block">shopping scribbles</span>
+                <h1 class="sk-display text-5xl">
+                    <span class="sk-underline">Grocery List</span>
+                </h1>
+            </div>
 
             <!-- Add item input -->
-            <div class="flex flex-col sm:flex-row items-stretch mb-6 gap-2">
+            <div class="mb-7 flex flex-col items-stretch gap-2 sm:flex-row">
                 <input v-model="newItem" @keydown.enter.prevent="addItem" type="text" placeholder="Add a new item"
-                    class="w-full p-2 border rounded-lg border-gray-300 focus:outline-none" />
-                <button @click="addItem"
-                    class="w-full sm:w-auto px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                    class="sk-input" />
+                <button @click="addItem" class="sk-btn sk-btn-primary sm:shrink-0">
                     Add
                 </button>
             </div>
 
+            <hr class="sk-divider mb-6" />
+
             <!-- Grocery list -->
-            <ul class="text-left">
-                <li v-for="(item, index) in groceries" :key="index"
-                    class="text-lg text-gray-700 mb-2 flex items-center justify-between">
-                    <div class="flex items-center">
-                        <input type="checkbox" v-model="item.checked" :id="`item-${index}`"
-                            class="mr-2 h-4 w-4 text-green-600 focus:ring-green-500" />
-                        <label :for="`item-${index}`" :class="{ 'line-through text-gray-400': item.checked }">
+            <ul v-if="groceries.length" class="text-left">
+                <li v-for="(item, index) in groceries" :key="index" class="sk-grocery-row">
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" v-model="item.checked" :id="`item-${index}`" class="sk-check" />
+                        <label :for="`item-${index}`" class="sk-script text-xl"
+                            :class="{ 'sk-grocery-done': item.checked }">
                             {{ item.name }}
                         </label>
                     </div>
-                    <button @click="removeItem(index)" class="ml-4 text-red-500 hover:text-red-700 text-sm">
+                    <button @click="removeItem(index)" class="sk-btn sk-btn-sm sk-btn-danger">
                         Delete
                     </button>
                 </li>
             </ul>
+
+            <div v-else class="sk-empty">
+                List is empty &mdash; add something tasty.
+            </div>
         </div>
     </div>
 </template>
 
+<style scoped>
+.sk-grocery-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--sk-ink-faint);
+}
 
+.sk-grocery-row:last-child {
+    border-bottom: 0;
+}
 
+.sk-grocery-done {
+    color: var(--sk-ink-faint);
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--sk-berry);
+}
+</style>

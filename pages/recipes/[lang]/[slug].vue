@@ -248,144 +248,192 @@ watchEffect(() => {
 </script>
 
 <template>
-    <div v-if="recipe" class="mx-4 sm:mx-auto mt-10 mb-16 w-full max-w-3xl bg-white shadow-xl rounded-xl p-4 sm:p-8">
-        <div class="mb-4">
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="text-sm font-medium text-gray-700">{{ copy.languageLabel }}:</span>
-                <button v-for="option in supportedLanguages" :key="option.code"
-                    class="px-3 py-1 text-sm rounded-full border transition-colors" :class="activeLanguage === option.code
-                        ? 'bg-green-600 text-white border-green-600'
-                        : 'bg-white text-gray-700 border-gray-300'" @click="switchLanguage(option.code)">
-                    {{ option.label }}
-                </button>
-            </div>
-            <p v-if="translationAvailabilityMessage" class="mt-2 text-sm text-amber-700">
-                {{ translationAvailabilityMessage }}
-            </p>
-        </div>
-
-        <img v-if="recipe.image" :src="recipe.image" :alt="recipe.title" class="w-full aspect-square object-cover rounded-lg mb-6" />
-
-        <h1 class="text-2xl sm:text-4xl font-bold mb-4 text-gray-900">{{ recipe.title }}</h1>
-        <p class="text-base sm:text-lg text-gray-600 mb-8">{{ recipe.description }}</p>
-
-        <div v-if="descriptionLongHTML" class="text-gray-700 mb-6 prose" v-html="descriptionLongHTML"></div>
-
-        <button @click="setIngredientsAsGroceries"
-            class="mt-6 px-4 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition">
-            {{ copy.addToGroceries }}
-        </button>
-
-        <section>
-            <h2 class="text-2xl font-semibold text-green-700 mb-3">{{ copy.ingredients }}</h2>
-
-            <ul v-if="!ingredientsSplit" class="list-disc list-inside space-y-1 text-gray-800">
-                <li v-for="(item, index) in ingredientSections[0]?.items ?? []" :key="index">
-                    <NuxtLink v-if="item.href" :to="item.href" class="text-green-600 underline hover:text-green-800">
-                        {{ item.text }}
-                    </NuxtLink>
-                    <span v-else>{{ item.text }}</span>
-                </li>
-            </ul>
-
-            <div v-else class="space-y-4">
-                <div v-for="(section, index) in ingredientSections" :key="section.title ?? index">
-                    <h3 class="text-xl font-semibold text-green-600 mb-1 capitalize">
-                        {{ formatIngredientSectionTitle(section.title) }}
-                    </h3>
-                    <ul class="list-disc list-inside space-y-1 text-gray-800">
-                        <li v-for="(item, itemIndex) in section.items" :key="itemIndex">
-                            <NuxtLink v-if="item.href" :to="item.href" class="text-green-600 underline hover:text-green-800">
-                                {{ item.text }}
-                            </NuxtLink>
-                            <span v-else>{{ item.text }}</span>
-                        </li>
-                    </ul>
+    <div v-if="recipe" class="mx-auto mb-16 mt-4 w-full max-w-3xl px-1 sm:mt-10">
+        <article class="sk-panel sm:p-9">
+            <div class="mb-5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="sk-label">{{ copy.languageLabel }}:</span>
+                    <button v-for="option in supportedLanguages" :key="option.code" class="sk-chip"
+                        :class="{ 'sk-chip-active': activeLanguage === option.code }"
+                        @click="switchLanguage(option.code)">
+                        {{ option.label }}
+                    </button>
                 </div>
-            </div>
-        </section>
-
-        <section class="mt-8">
-            <h2 class="text-2xl font-semibold text-green-700 mb-3">{{ copy.instructions }}</h2>
-
-            <ol v-if="!instructionsSplit" class="list-decimal list-inside space-y-2 text-gray-800">
-                <li v-for="(step, index) in instructionSections[0]?.steps ?? []" :key="index">{{ step }}</li>
-            </ol>
-
-            <div v-else class="space-y-4">
-                <div v-for="(section, index) in instructionSections" :key="section.title ?? index">
-                    <h3 class="text-xl font-semibold text-green-600 mb-1 capitalize">
-                        {{ formatIngredientSectionTitle(section.title) }}
-                    </h3>
-                    <ol class="list-decimal list-inside space-y-2 text-gray-800">
-                        <li v-for="(step, stepIndex) in section.steps" :key="stepIndex">{{ step }}</li>
-                    </ol>
-                </div>
-            </div>
-        </section>
-
-        <section class="mt-10">
-            <h2 class="text-2xl font-semibold text-green-700 mb-3">{{ copy.comments }}</h2>
-
-            <div class="mb-6">
-                <input v-model="newAuthor" type="text" :placeholder="copy.yourName" class="w-full p-2 mb-2 border rounded" />
-                <textarea v-model="newText" :placeholder="copy.writeComment" class="w-full p-2 border rounded" rows="3"></textarea>
-                <button @click="submitComment" class="mt-2 px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
-                    {{ copy.submitComment }}
-                </button>
-                <p v-if="error" class="text-red-500 mt-2">{{ error }}</p>
+                <p v-if="translationAvailabilityMessage" class="sk-hand mt-2 text-sm"
+                    style="color: var(--sk-berry)">
+                    {{ translationAvailabilityMessage }}
+                </p>
             </div>
 
-            <div v-if="comments.length" class="space-y-4">
-                <div v-for="comment in comments" :key="comment.id" class="p-4 border rounded-lg bg-gray-50">
-                    <div class="text-sm text-gray-500 mb-1">
-                        <span class="font-semibold text-gray-800">{{ comment.author_name }}</span>
-                        <span>•</span>
-                        <span>{{ formatDate(comment.created_at) }}</span>
+            <figure v-if="recipe.image" class="sk-mat sk-taped mb-8">
+                <img :src="recipe.image" :alt="recipe.title" class="sk-photo" />
+            </figure>
+
+            <h1 class="sk-display mb-4 text-4xl sm:text-6xl">
+                <span class="sk-underline">{{ recipe.title }}</span>
+            </h1>
+            <p class="sk-prose mb-7 text-base sm:text-lg">{{ recipe.description }}</p>
+
+            <div v-if="descriptionLongHTML" class="sk-prose sk-recipe-body mb-7" v-html="descriptionLongHTML"></div>
+
+            <button @click="setIngredientsAsGroceries" class="sk-btn sk-btn-primary mb-9">
+                {{ copy.addToGroceries }}
+            </button>
+
+            <section>
+                <h2 class="sk-display mb-4 text-4xl">
+                    <span class="sk-underline">{{ copy.ingredients }}</span>
+                </h2>
+
+                <ul v-if="!ingredientsSplit" class="sk-list space-y-1">
+                    <li v-for="(item, index) in ingredientSections[0]?.items ?? []" :key="index">
+                        <NuxtLink v-if="item.href" :to="item.href" class="sk-link">
+                            {{ item.text }}
+                        </NuxtLink>
+                        <span v-else>{{ item.text }}</span>
+                    </li>
+                </ul>
+
+                <div v-else class="space-y-5">
+                    <div v-for="(section, index) in ingredientSections" :key="section.title ?? index">
+                        <h3 class="sk-caps mb-2">
+                            {{ formatIngredientSectionTitle(section.title) }}
+                        </h3>
+                        <ul class="sk-list space-y-1">
+                            <li v-for="(item, itemIndex) in section.items" :key="itemIndex">
+                                <NuxtLink v-if="item.href" :to="item.href" class="sk-link">
+                                    {{ item.text }}
+                                </NuxtLink>
+                                <span v-else>{{ item.text }}</span>
+                            </li>
+                        </ul>
                     </div>
-                    <p class="text-gray-800">{{ comment.text }}</p>
+                </div>
+            </section>
 
-                    <div v-if="comment.replies && comment.replies.length" class="ml-4 mt-2 space-y-2">
-                        <div v-for="reply in comment.replies" :key="reply.id"
-                            class="text-sm text-gray-700 bg-white p-2 rounded border">
-                            <strong>{{ reply.author_name }}:</strong> {{ reply.text }}
+            <hr class="sk-divider my-9" />
+
+            <section>
+                <h2 class="sk-display mb-4 text-4xl">
+                    <span class="sk-underline">{{ copy.instructions }}</span>
+                </h2>
+
+                <ol v-if="!instructionsSplit" class="sk-steps space-y-3">
+                    <li v-for="(step, index) in instructionSections[0]?.steps ?? []" :key="index">{{ step }}</li>
+                </ol>
+
+                <div v-else class="space-y-6">
+                    <div v-for="(section, index) in instructionSections" :key="section.title ?? index">
+                        <h3 class="sk-caps mb-3">
+                            {{ formatIngredientSectionTitle(section.title) }}
+                        </h3>
+                        <ol class="sk-steps space-y-3">
+                            <li v-for="(step, stepIndex) in section.steps" :key="stepIndex">{{ step }}</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <hr class="sk-divider my-9" />
+
+            <section>
+                <h2 class="sk-display mb-4 text-4xl">
+                    <span class="sk-underline">{{ copy.comments }}</span>
+                </h2>
+
+                <div class="mb-7 space-y-2">
+                    <input v-model="newAuthor" type="text" :placeholder="copy.yourName" class="sk-input" />
+                    <textarea v-model="newText" :placeholder="copy.writeComment" class="sk-input" rows="3"></textarea>
+                    <button @click="submitComment" class="sk-btn sk-btn-primary">
+                        {{ copy.submitComment }}
+                    </button>
+                    <p v-if="error" class="sk-hand" style="color: var(--sk-berry)">{{ error }}</p>
+                </div>
+
+                <div v-if="comments.length" class="space-y-4">
+                    <div v-for="comment in comments" :key="comment.id" class="sk-note">
+                        <div class="sk-hand mb-1 flex flex-wrap items-center gap-2 text-sm"
+                            style="color: var(--sk-ink-soft)">
+                            <span class="sk-script text-lg" style="color: var(--sk-ink)">{{ comment.author_name }}</span>
+                            <span aria-hidden="true">&bull;</span>
+                            <span>{{ formatDate(comment.created_at) }}</span>
+                        </div>
+                        <p>{{ comment.text }}</p>
+
+                        <div v-if="comment.replies && comment.replies.length" class="mt-3 ml-4 space-y-2">
+                            <div v-for="reply in comment.replies" :key="reply.id" class="sk-note sk-note-reply">
+                                <span class="sk-script text-lg" style="color: var(--sk-ink)">{{ reply.author_name }}:</span>
+                                {{ reply.text }}
+                            </div>
+                        </div>
+
+                        <button @click="toggleReplyForm(comment.id)" class="sk-btn sk-btn-sm sk-btn-ghost mt-3">
+                            {{ copy.reply }}
+                        </button>
+
+                        <div v-if="showReplyForm[comment.id]" class="ml-4 mt-3 space-y-2">
+                            <input v-model="replyAuthors[comment.id]" type="text" :placeholder="copy.yourName"
+                                class="sk-input" />
+                            <textarea v-model="replyTexts[comment.id]" :placeholder="copy.writeReply" class="sk-input"
+                                rows="2"></textarea>
+                            <button @click="submitReply(comment.id)" class="sk-btn sk-btn-sm sk-btn-primary">
+                                {{ copy.submitReply }}
+                            </button>
                         </div>
                     </div>
-
-                    <button @click="toggleReplyForm(comment.id)" class="mt-2 text-green-600 text-sm hover:underline">
-                        {{ copy.reply }}
-                    </button>
-
-                    <div v-if="showReplyForm[comment.id]" class="ml-4 mt-3">
-                        <input v-model="replyAuthors[comment.id]" type="text" :placeholder="copy.yourName"
-                            class="w-full p-2 mb-1 border rounded text-sm" />
-                        <textarea v-model="replyTexts[comment.id]" :placeholder="copy.writeReply"
-                            class="w-full p-2 border rounded text-sm" rows="2"></textarea>
-                        <button @click="submitReply(comment.id)"
-                            class="mt-2 px-3 py-1 bg-green-500 text-white text-sm rounded hover:bg-green-600">
-                            {{ copy.submitReply }}
-                        </button>
-                    </div>
                 </div>
-            </div>
 
-            <div v-else class="text-gray-500">{{ copy.noComments }}</div>
-        </section>
+                <div v-else class="sk-empty">{{ copy.noComments }}</div>
+            </section>
+        </article>
     </div>
 
-    <div v-else class="text-center text-gray-500 py-20">
+    <div v-else class="sk-empty mx-auto mt-16 max-w-md">
         <p>{{ copy.recipeNotFound }}</p>
     </div>
 </template>
 
-<style>
-li a {
-    color: #059669;
-    text-decoration: underline;
+<style scoped>
+.sk-photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
 }
 
+.sk-note {
+    border: var(--sk-line) solid var(--sk-ink-faint);
+    border-radius: var(--sk-radius-sm);
+    background-color: rgba(255, 255, 255, 0.55);
+    padding: 0.9rem 1rem;
+    color: var(--sk-ink);
+    box-shadow: var(--sk-shadow-sm);
+}
+
+.sk-note-reply {
+    font-size: 0.95rem;
+    box-shadow: none;
+    background-color: rgba(255, 255, 255, 0.8);
+}
+</style>
+
+<style>
+.sk-recipe-body a,
+li a {
+    color: var(--sk-plum);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+.sk-recipe-body a:hover,
 li a:hover {
-    color: #047857;
-    text-decoration: underline;
+    color: #6d2b4a;
+}
+
+.sk-recipe-body h2,
+.sk-recipe-body h3 {
+    font-family: var(--sk-display);
+    color: var(--sk-ink);
 }
 </style>

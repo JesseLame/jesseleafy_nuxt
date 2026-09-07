@@ -77,22 +77,22 @@ const handleSubmit = async () => {
 </script>
 
 <template>
-	<div class="min-h-screen flex items-start justify-center p-6 pt-16">
-		<div class="w-full max-w-md bg-white/80 backdrop-blur-sm rounded-xl shadow-lg p-8">
-			<h1 class="text-3xl font-extrabold text-green-700 mb-3">
+	<div class="flex items-start justify-center px-1 py-6 sm:py-10">
+		<div class="sk-panel w-full max-w-md sm:p-9">
+			<h1 class="sk-display mb-3 text-4xl">
 				Create account
 			</h1>
-			<p class="text-gray-700 mb-6">
+			<p class="sk-prose mb-6">
 				Create your account with a display name, email address, and password.
 			</p>
 
 			<div v-if="hasSubmitted" class="space-y-4">
-				<p class="text-sm text-gray-700">
+				<p class="sk-prose text-sm">
 					If this email can be used, check your inbox for the confirmation link to finish creating your account.
 				</p>
 				<NuxtLink
 					to="/login"
-					class="inline-flex px-4 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition"
+					class="sk-btn sk-btn-primary"
 				>
 					Back to login
 				</NuxtLink>
@@ -100,69 +100,69 @@ const handleSubmit = async () => {
 
 			<form v-else class="space-y-4" @submit.prevent="handleSubmit">
 				<div>
-					<label for="name" class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+					<label for="name" class="sk-label mb-1">Name</label>
 					<input
 						id="name"
 						v-model="name"
 						type="text"
 						autocomplete="name"
 						required
-						class="w-full p-3 border rounded-lg border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
+						class="sk-input"
 						placeholder="Your display name"
 					/>
 				</div>
 
 				<div>
-					<label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+					<label for="email" class="sk-label mb-1">Email</label>
 					<input
 						id="email"
 						v-model="email"
 						type="email"
 						autocomplete="email"
 						required
-						class="w-full p-3 border rounded-lg border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
+						class="sk-input"
 						placeholder="you@example.com"
 					/>
 				</div>
 
 				<div>
-					<label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+					<label for="password" class="sk-label mb-1">Password</label>
 					<input
 						id="password"
 						v-model="password"
 						type="password"
 						autocomplete="new-password"
 						required
-						class="w-full p-3 border rounded-lg border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
+						class="sk-input"
 						placeholder="Choose a password"
 					/>
 				</div>
 
 				<div>
-					<label for="confirm-password" class="block text-sm font-medium text-gray-700 mb-1">Confirm password</label>
+					<label for="confirm-password" class="sk-label mb-1">Confirm password</label>
 					<input
 						id="confirm-password"
 						v-model="confirmPassword"
 						type="password"
 						autocomplete="new-password"
 						required
-						class="w-full p-3 border rounded-lg border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
+						class="sk-input"
 						placeholder="Re-enter your password"
 					/>
 				</div>
 
-				<p v-if="isLoading && !isSubmitting" class="text-sm text-gray-500">
+				<p v-if="isLoading && !isSubmitting" class="sk-hand text-sm" style="color: var(--sk-ink-soft)">
 					Checking your session...
 				</p>
 
-				<p v-if="errorMessage" class="text-sm text-red-600">
+				<p v-if="errorMessage" class="sk-hand text-sm" style="color: var(--sk-berry)">
 					{{ errorMessage }}
 				</p>
 
 				<button
 					type="submit"
 					:disabled="isLoading || isSubmitting"
-					class="w-full px-4 py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 disabled:opacity-60 disabled:cursor-not-allowed transition"
+					class="sk-btn sk-btn-primary w-full"
 				>
 					{{ isSubmitting ? 'Creating account...' : 'Create account' }}
 				</button>

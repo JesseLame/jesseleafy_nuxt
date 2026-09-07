@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./sketch.css";
 @import "@vue-flow/core/dist/style.css";
 @import "@vue-flow/core/dist/theme-default.css";
 @import "@vue-flow/controls/dist/style.css";
@@ -577,4 +578,201 @@
 
 .image-board-masonry {
   column-gap: 1.25rem;
+}
+
+/* ------------------------------------------------------------------ *
+ * Sketchbook pass over the board design systems.
+ * Retunes the shared board-studio / image-board tokens and shapes so
+ * both board UIs match the site-wide .sk-* look without touching any
+ * board component markup.
+ * ------------------------------------------------------------------ */
+
+:root {
+  --board-ink: var(--sk-ink);
+  --board-muted: var(--sk-ink-soft);
+  --board-accent: var(--sk-leaf);
+  --board-accent-strong: var(--sk-leaf-strong);
+  --board-accent-soft: var(--sk-leaf-soft);
+  --board-highlight: var(--sk-honey);
+  --board-paper: var(--sk-paper-warm);
+  --board-paper-strong: var(--sk-paper-warm);
+  --board-paper-soft: var(--sk-paper-shade);
+  --board-outline: var(--sk-ink);
+  --board-shadow: var(--sk-shadow);
+  --board-shadow-soft: var(--sk-shadow-sm);
+  --board-serif: var(--sk-display);
+  --board-sans: var(--sk-body);
+  --board-transition: var(--sk-transition);
+
+  --image-board-ink: var(--sk-ink);
+  --image-board-muted: var(--sk-ink-soft);
+  --image-board-accent: var(--sk-berry);
+  --image-board-accent-strong: #8c3a26;
+  --image-board-accent-soft: #e8bda9;
+  --image-board-paper: var(--sk-paper-warm);
+  --image-board-paper-strong: var(--sk-paper-warm);
+  --image-board-paper-soft: var(--sk-paper-shade);
+  --image-board-outline: var(--sk-ink);
+  --image-board-shadow: var(--sk-shadow);
+  --image-board-shadow-soft: var(--sk-shadow-sm);
+  --image-board-serif: var(--sk-display);
+  --image-board-sans: var(--sk-body);
+  --image-board-transition: var(--sk-transition);
+}
+
+/* Paper grain + pencil outlines instead of glass panels */
+.board-studio-panel,
+.image-board-panel {
+  border: var(--sk-line) solid var(--sk-pencil);
+  border-radius: var(--sk-radius);
+  background: var(--sk-grain), var(--sk-paper-warm);
+  backdrop-filter: none;
+}
+
+.board-studio-panel-collapsed:hover,
+.image-board-panel:hover {
+  border-color: var(--sk-ink-soft);
+}
+
+.board-studio-card,
+.image-board-card,
+.board-studio-empty,
+.image-board-empty {
+  border: var(--sk-line) solid var(--sk-pencil);
+  border-radius: var(--sk-radius-sm);
+  background: var(--sk-grain), var(--sk-paper-warm);
+}
+
+.board-studio-empty,
+.image-board-empty {
+  border-style: dashed;
+  border-color: var(--sk-ink-faint);
+  background: rgba(255, 255, 255, 0.4);
+}
+
+/* Drop the glossy inset highlight; pencil lines carry the edge now */
+.board-studio-card::after,
+.image-board-card::after,
+.image-board-panel::after {
+  display: none;
+}
+
+.board-studio-toolbar {
+  border: var(--sk-line) solid var(--sk-pencil);
+  border-radius: var(--sk-radius-sm);
+  background: var(--sk-grain), var(--sk-paper-shade);
+  backdrop-filter: none;
+}
+
+.board-studio-button,
+.image-board-button,
+.board-studio-pill,
+.image-board-pill {
+  border-radius: var(--sk-radius-pill);
+  font-family: var(--sk-hand);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.board-studio-button,
+.image-board-button {
+  border-width: var(--sk-line);
+  padding: 0.55rem 1.1rem;
+}
+
+.board-studio-button-primary,
+.image-board-button-primary {
+  background: var(--board-accent);
+  box-shadow: var(--sk-shadow-sm);
+}
+
+.image-board-button-primary {
+  background: var(--image-board-accent);
+}
+
+.board-studio-button-primary:hover:not(:disabled),
+.image-board-button-primary:hover:not(:disabled),
+.board-studio-button-secondary:hover:not(:disabled),
+.image-board-button-secondary:hover:not(:disabled),
+.board-studio-button-ghost:hover:not(:disabled),
+.image-board-button-ghost:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--sk-shadow);
+}
+
+.board-studio-button-secondary,
+.image-board-button-secondary {
+  border-color: var(--sk-pencil);
+  background: var(--sk-paper-warm);
+}
+
+.board-studio-pill,
+.image-board-pill {
+  border-width: var(--sk-line);
+  border-color: var(--sk-ink-faint);
+}
+
+.board-studio-tab {
+  border-width: var(--sk-line);
+  border-radius: var(--sk-radius-sm);
+  font-family: var(--sk-hand);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.board-studio-tab-active {
+  border-color: var(--sk-pencil);
+  background: var(--sk-paper-warm);
+  box-shadow: var(--sk-shadow-sm);
+}
+
+.board-studio-label,
+.image-board-label {
+  font-family: var(--sk-hand);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.board-studio-input,
+.image-board-input {
+  border-width: var(--sk-line);
+  border-color: var(--sk-ink-faint);
+  border-radius: var(--sk-radius-sm);
+  font-family: var(--sk-body);
+}
+
+.board-studio-input:focus,
+.image-board-input:focus {
+  border-color: var(--sk-leaf);
+  box-shadow: none;
+  background: var(--sk-paper-warm);
+}
+
+.board-studio-kicker,
+.image-board-kicker {
+  font-family: var(--sk-hand);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--sk-ink-soft);
+}
+
+.board-studio-display,
+.image-board-display {
+  letter-spacing: 0.005em;
+}
+
+/* Vue Flow canvas reads as graph paper */
+.vue-flow__edge-path,
+.vue-flow__connection-path {
+  stroke: var(--sk-ink-faint);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.vue-flow__handle {
+  border: var(--sk-line) solid var(--sk-pencil);
+  background: var(--sk-paper-warm);
 }

@@ -44,6 +44,16 @@ export function normalizeRecipeHref(href: string, language: RecipeLang): string 
 	return buildRecipePath(language, linkedSlug);
 }
 
+export function parseRecipeIngredient(item: string, language: RecipeLang) {
+	const linkRegex = /\((\/[^\s)]+)\)/;
+	const match = item.match(linkRegex);
+
+	return {
+		href: match ? normalizeRecipeHref(match[1], language) : null,
+		text: match ? item.replace(linkRegex, '').trim() : item,
+	};
+}
+
 export function flattenIngredientSections(sections: RecipeIngredientSection[]) {
 	return sections.flatMap((section) => section.items);
 }

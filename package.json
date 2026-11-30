@@ -9,6 +9,7 @@
     "import:recipes": "node scripts/import-recipes-to-supabase.mjs",
     "make:user-admin": "node scripts/make-user-admin.mjs",
     "preview": "nuxt preview",
+    "test:recipe-steps": "node --experimental-strip-types --test tests/recipeStepIngredients.test.mjs",
     "postinstall": "nuxt prepare",
     "lint": "eslint . --ext .js,.ts,.vue",
     "lint:fix": "eslint . --ext .js,.ts,.vue --fix"

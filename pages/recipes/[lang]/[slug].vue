@@ -4,12 +4,13 @@ import { useRoute, useRouter } from 'vue-router'
 import MarkdownIt from 'markdown-it'
 import type { RecipeLang } from '~/composables/useRecipeLanguage'
 import type { RecipeDetail } from '~/types/recipe'
+import RecipeInstructionStep from '~/components/recipes/RecipeInstructionStep.vue'
 import {
     buildRecipePath,
     flattenIngredientSections,
     formatIngredientSectionTitle,
     isRecipeLang,
-    normalizeRecipeHref,
+    parseRecipeIngredient,
 } from '~/utils/recipe'
 
 type RecipePageCopy = {
@@ -117,11 +118,6 @@ const { data: recipe } = await useAsyncData<RecipeDetail | null>(
     }
 )
 
-type RenderableIngredient = {
-    href: string | null
-    text: string
-}
-
 const ingredientsSplit = computed(() => {
     const sections = ingredientSections.value
     return !(sections.length === 1 && !sections[0]?.title)
@@ -144,27 +140,10 @@ const descriptionLongHTML = computed(() => {
     return md.render(raw.replace(/\\n/g, '\n'))
 })
 
-const parseIngredient = (item: string): RenderableIngredient => {
-    const linkRegex = /\((\/[^\s)]+)\)/
-    const match = item.match(linkRegex)
-
-    if (!match) {
-        return {
-            href: null,
-            text: item,
-        }
-    }
-
-    return {
-        href: normalizeRecipeHref(match[1], activeLanguage.value),
-        text: item.replace(linkRegex, '').trim(),
-    }
-}
-
 const ingredientSections = computed(() => {
     return (recipe.value?.ingredientSections ?? []).map((section) => ({
         title: section.title,
-        items: section.items.map((item) => parseIngredient(item))
+        items: section.items.map((item) => parseRecipeIngredient(item, activeLanguage.value))
     }))
 })
 
@@ -318,8 +297,11 @@ watchEffect(() => {
                     <span class="sk-underline">{{ copy.instructions }}</span>
                 </h2>
 
-                <ol v-if="!instructionsSplit" class="sk-steps space-y-3">
-                    <li v-for="(step, index) in instructionSections[0]?.steps ?? []" :key="index">{{ step }}</li>
+                <ol v-if="!instructionsSplit" class="sk-steps space-y-6">
+                    <li v-for="(step, index) in instructionSections[0]?.steps ?? []" :key="`${activeLanguage}-${slug}-${index}`">
+                        <RecipeInstructionStep :step="step" :ingredient-sections="recipe.ingredientSections"
+                            :section-title="null" :language="activeLanguage" />
+                    </li>
                 </ol>
 
                 <div v-else class="space-y-6">
@@ -327,8 +309,11 @@ watchEffect(() => {
                         <h3 class="sk-caps mb-3">
                             {{ formatIngredientSectionTitle(section.title) }}
                         </h3>
-                        <ol class="sk-steps space-y-3">
-                            <li v-for="(step, stepIndex) in section.steps" :key="stepIndex">{{ step }}</li>
+                        <ol class="sk-steps space-y-6">
+                            <li v-for="(step, stepIndex) in section.steps" :key="`${activeLanguage}-${slug}-${index}-${stepIndex}`">
+                                <RecipeInstructionStep :step="step" :ingredient-sections="recipe.ingredientSections"
+                                    :section-title="section.title" :language="activeLanguage" />
+                            </li>
                         </ol>
                     </div>
                 </div>
